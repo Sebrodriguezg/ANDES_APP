@@ -1,8 +1,9 @@
 /* Motor del feed: elige qué tarjeta viene, la pinta y carga más al llegar al fondo.
 
-   No es aleatorio puro. La selección pondera hacia tus áreas flojas y hacia la semana
-   del cronograma en la que estés — la gracia es que el scroll haga trabajo útil. */
+   No es aleatorio puro. La selección pondera hacia tus áreas flojas y hacia el área
+   de la semana del plan en la que estés — la gracia es que el scroll haga trabajo útil. */
 
+import * as config from './config.js';
 import * as datos from './datos.js';
 import * as almacen from './almacen.js';
 import { construir, tarjetaCierre, tarjetaReanudar, pintarOrdinal } from './tarjetas.js';
@@ -71,7 +72,7 @@ function peso(t, flojas) {
   }
 
   // El tema de la semana en curso, al frente.
-  if (semanaActual && t.semana === semanaActual.id) p *= 2.2;
+  if (semanaActual && semanaActual.tipo === 'area' && t.area === semanaActual.area) p *= 2.2;
 
   // No todas las tarjetas rinden igual. Tus propios errores son lo más valioso
   // que hay; después los patrones y las técnicas de descarte, que son lo que
@@ -279,8 +280,8 @@ async function restaurarSesion(contenedor) {
   }));
 }
 
-export async function iniciar(crono) {
-  semanaActual = datos.semanaDe(crono);
+export async function iniciar(plan) {
+  semanaActual = config.semanaDe(plan);
   await datos.cargarManifiesto();
 
   const contenedor = document.getElementById('feed');

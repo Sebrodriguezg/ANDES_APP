@@ -202,16 +202,6 @@
   },
   {
    "tipo": "pdf",
-   "grupo": "Plan",
-   "titulo": "Plan de los últimos días",
-   "desc": "Plan día a día hasta el examen, con páginas exactas.",
-   "area": "transversal",
-   "archivo": "extra/plan_final_8dias.bin",
-   "nombre": "plan_final_8dias.pdf",
-   "kb": 361
-  },
-  {
-   "tipo": "pdf",
    "grupo": "Problemas resueltos",
    "titulo": "E&M: 36 problemas resueltos",
    "desc": "Conquering, Irodov y Uniandes 2024 (n.º 9, 10, 12–15). Enunciados primero, soluciones después.",
@@ -278,7 +268,7 @@
    "area": "transversal",
    "archivo": "extra/soluciones_u2.bin",
    "nombre": "soluciones_U2.pdf",
-   "kb": 430
+   "kb": 414
   },
   {
    "tipo": "pdf",

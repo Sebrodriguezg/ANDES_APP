@@ -2,22 +2,22 @@
 
    Es el mismo material que produce 07_APP/tuberia/hoja_definitiva.py como
    página suelta, pero servido desde el corpus que la app ya tiene: los diez
-   patrones, las ecuaciones por área, las constantes, los casos de descarte, el
-   expediente del D1 y el protocolo del día.
+   patrones, las ecuaciones por área, las constantes, los casos de descarte y el
+   protocolo del día. El reparto sale del examen elegido.
 
    Dos cosas que conviene no olvidar:
 
    - El material llega en `contenido/hoja.bin`, un paquete aparte. Estas
      cuarenta tarjetas están dispersas por las trece tandas, y reunirlas desde
      el feed obligaría a bajarse 1,2 MB para usar el 1,5 %.
-   - El color no decora: codifica riesgo. Un patrón sale caliente si lo fallaste
-     en el diagnóstico y frío si lo dominas. Es la única forma de ver de un
-     vistazo dónde está el peligro. */
+   - El material nació de un diagnóstico personal (el «D1»). Esas referencias
+     se limpian al mostrarlo: la hoja es para cualquiera. */
 
 import * as datos from './datos.js';
 import * as almacen from './almacen.js';
 import { renderFormula, renderMixto } from './formula.js';
 import { escapar, mate } from './mate.js';
+import * as config from './config.js';
 
 const $ = id => document.getElementById(id);
 
@@ -27,11 +27,15 @@ const ORDEN_AREAS = [
   'relatividad', 'moderna_cuantica', 'optica_ondas', 'transversal',
 ];
 
-const ESTADOS = {
-  fallado:  { clase: 'falla',   texto: 'Fallado en el D1' },
-  acertado: { clase: 'acierta', texto: 'Acertado en el D1' },
-};
-const SIN_EVALUAR = { clase: 'virgen', texto: 'Sin evaluar aún' };
+/* Quita las referencias al diagnóstico personal con que se escribió el material. */
+function sinD1(texto) {
+  if (typeof texto !== 'string') return texto;
+  return texto
+    .replace(/El error que te costó la pregunta \d+ del D1/g, 'El término de energía que se olvida')
+    .replace(/:\s*(el error de )?la pregunta \d+ del D1/g, '')
+    .replace(/\s*Es[ea] (es el error de|fue) la pregunta \d+ del D1\./g, '');
+}
+const limpiar = t => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, sinD1(v)]));
 
 const SECCIONES = [
   ['reparto', 'Reparto'],
@@ -40,13 +44,14 @@ const SECCIONES = [
   ['ecuaciones', 'Ecuaciones'],
   ['constantes', 'Constantes'],
   ['descarte', 'Descarte'],
-  ['expediente', 'D1'],
   ['protocolo', 'Protocolo'],
 ];
 
 /* ── Piezas ───────────────────────────────────────────────── */
 
 function barraReparto(reparto) {
+  const total = reparto.reduce((s, r) => s + r.preguntas, 0);
+  reparto = reparto.map(r => ({ ...r, pct: Math.round(100 * r.preguntas / total) }));
   return `<div class="hoja-barra">${reparto.map(r => `
     <div class="hoja-tramo" style="flex:${r.pct};--color-area:var(--${r.area})">
       <span class="pc">${r.pct}%</span>
@@ -122,17 +127,15 @@ function abrirEdicion(ficha) {
 }
 
 function fichaPatron(t) {
-  const e = ESTADOS[t.estado_d1] || SIN_EVALUAR;
   return `
-    <article class="hoja-patron ${e.clase}" id="hoja-${escapar(t.patron)}">
+    <article class="hoja-patron virgen" id="hoja-${escapar(t.patron)}">
       <header>
         <span class="num">${escapar(t.patron)}</span>
         <div class="cab">
           <h3>${mate(t.titulo)}</h3>
           <p class="meta">
             <span class="area" style="--color-area:var(--${t.area})">${escapar(nombreArea(t.area))}</span>
-            <span class="sem">${escapar(t.semana || '')}</span>
-            <span class="estado">${e.texto}</span>
+
           </p>
         </div>
       </header>
@@ -182,8 +185,6 @@ function fichaDescarte(t) {
     <article class="hoja-descarte">
       <header>
         <span class="tecnica">${escapar(t.tecnica)}</span>
-        ${t.estado_d1 === 'fallado'
-          ? '<span class="estado falla">Lo fallaste en el D1</span>' : ''}
       </header>
       <h3>${mate(t.titulo)}</h3>
       <p class="situacion">${mate(t.situacion)}</p>
@@ -194,31 +195,6 @@ function fichaDescarte(t) {
     </article>`;
 }
 
-function fichasD1(d1) {
-  const filas = d1.preguntas.map(p => `
-    <div class="hoja-d1-fila ${p.ok ? 'bien' : 'mal'}">
-      <div class="linea">
-        <span class="n">${p.n}.</span>
-        <span class="tema">${mate(p.tema)}</span>
-        ${p.patron ? `<span class="pat">${escapar(p.patron)}</span>` : ''}
-      </div>
-      <div class="linea metricas">
-        <span class="resp">marcaste <span class="letra">${escapar(p.tuya)}</span></span>
-        <span class="buena">→ ${escapar(p.buena)}</span>
-        <span class="t ${p.lento ? 'lento' : ''}">${escapar(p.tiempo)}</span>
-        <span class="conf c${p.confianza}">confianza ${p.confianza}</span>
-      </div>
-      <p class="nota">${mate(p.nota)}</p>
-    </div>`).join('');
-
-  const avisos = d1.avisos.map(a => `
-    <div class="hoja-aviso">
-      <h4>${mate(a.titulo)}</h4>
-      <p>${mate(a.texto)}</p>
-    </div>`).join('');
-
-  return { filas, avisos };
-}
 
 function nombreArea(a) {
   const N = {
@@ -236,11 +212,10 @@ export async function pintar() {
   const caja = $('vista-hoja');
   caja.innerHTML = '<div class="cargando">Cargando la hoja…</div>';
 
-  let material, examen;
+  let material;
+  const examen = { reparto: config.elegido().reparto, protocolo: config.protocolo() };
   try {
-    [material, examen] = await Promise.all([
-      datos.cargarHoja(), datos.cargarExamen(),
-    ]);
+    material = (await datos.cargarHoja()).map(limpiar);
   } catch (e) {
     caja.innerHTML = `<p class="vacio">${e.message === 'sin-clave'
       ? 'Necesito la clave para abrir la hoja. Recarga y métela.'
@@ -252,10 +227,6 @@ export async function pintar() {
   const patrones = de('patron').sort(
     (a, b) => Number(a.patron.slice(1)) - Number(b.patron.slice(1)));
   const ecuaciones = de('ecuacion');
-  const { filas, avisos } = fichasD1(examen.d1);
-
-  const fallados = patrones.filter(p => p.estado_d1 === 'fallado').length;
-  const acertados = patrones.filter(p => p.estado_d1 === 'acertado').length;
 
   const mias = almacen.expresionesPorArea();
   const nMias = Object.values(mias).reduce((n, l) => n + l.length, 0);
@@ -277,7 +248,7 @@ export async function pintar() {
 
   caja.innerHTML = `
     <div class="cabecera-hoy">
-      <div class="fecha">Para el 22 de noviembre por la noche</div>
+      <div class="fecha">Para la noche antes del examen</div>
       <h1>Hoja de repaso</h1>
       <div class="semana">Los diez patrones, las ecuaciones, las constantes y
         las formas de descartar sin calcular</div>
@@ -291,9 +262,9 @@ export async function pintar() {
     <section id="hoja-reparto">
       <h2 class="seccion">Cómo se reparte el examen</h2>
       ${barraReparto(examen.reparto)}
-      <p class="hoja-lectura">Poco más de la mitad se responde con Física 1–2
-        bien hecha y rápida: <strong>ahí es donde se aprueba</strong>. El resto
-        son patrones de pregrado superior, que no son difíciles <em>si los has
+      <p class="hoja-lectura">Buena parte se responde con física general bien
+        hecha y rápida: <strong>ahí es donde se aprueba</strong>. El resto son
+        patrones de pregrado superior, que no son difíciles <em>si los has
         visto</em> y son imposibles <em>si no</em>.</p>
     </section>
 
@@ -303,8 +274,8 @@ export async function pintar() {
         <p class="hoja-lectura">Lo que anotaste al fallar, ${nMias === 1
           ? 'una entrada' : `${nMias} entradas`}. Esta sección no la escribió
           nadie más: son tus propios errores convertidos en formulario, que es
-          justo lo que el plan pide y lo que de verdad se repasa el 22 de
-          noviembre. <strong>Toca cualquiera para corregirla</strong>; se
+          justo lo que el plan pide y lo que de verdad se repasa la noche antes
+          del examen. <strong>Toca cualquiera para corregirla</strong>; se
           previsualiza mientras escribes.</p>
         ${gruposMios}`
       : `<p class="hoja-lectura">Todavía vacía. Cuando falles una pregunta en el
@@ -314,10 +285,7 @@ export async function pintar() {
     <section id="hoja-patrones">
       <h2 class="seccion">Los diez patrones</h2>
       <p class="hoja-lectura">Si solo alcanza para repasar diez cosas, son
-        estas. El color dice cómo te fue en el diagnóstico:
-        <span class="hoja-clave falla">${fallados} fallados</span>
-        <span class="hoja-clave acierta">${acertados} acertados</span>
-        <span class="hoja-clave virgen">${patrones.length - fallados - acertados} sin evaluar</span>.</p>
+        estas: los patrones de pregrado superior que más se repiten.</p>
       ${patrones.map(fichaPatron).join('')}
     </section>
 
@@ -338,17 +306,6 @@ export async function pintar() {
       <p class="hoja-lectura">En un examen de opción múltiple sin penalización,
         descartar es tan valioso como resolver y cuesta un cuarto del tiempo.</p>
       ${de('descarte').map(fichaDescarte).join('')}
-    </section>
-
-    <section id="hoja-expediente">
-      <h2 class="seccion">Tu expediente del D1</h2>
-      <p class="hoja-lectura">${examen.d1.aciertos} de ${examen.d1.total}, con
-        ${examen.d1.minutos_usados} minutos de ${examen.d1.minutos_disponibles}.
-        Salió invertido respecto a lo normal —<strong>${examen.d1.base} en lo
-        básico y ${examen.d1.alto} en lo de posgrado</strong>—, y eso importa
-        más que el porcentaje: lo caro de construir sigue ahí.</p>
-      ${filas}
-      ${avisos}
     </section>
 
     <section id="hoja-protocolo">

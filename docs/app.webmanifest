@@ -1,13 +1,13 @@
 {
-  "name": "ANDES — examen de admisión",
-  "short_name": "ANDES",
-  "description": "Preparación para el examen de admisión a la Maestría en Física, Uniandes.",
+  "name": "DREAMGEAR — preparación para exámenes de posgrado en física",
+  "short_name": "DREAMGEAR",
+  "description": "Preparación para exámenes de admisión a posgrados en física: UNAL, Uniandes, GRE Physics y EUF.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f1115",
-  "theme_color": "#0f1115",
+  "background_color": "#0B0718",
+  "theme_color": "#0B0718",
   "lang": "es",
   "icons": [
     { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }

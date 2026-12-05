@@ -1,8 +1,7 @@
 /* Modo simulacro: el examen real, no el feed.
  *
- * 25 preguntas y 3 horas, sin decir nada hasta el final. Es lo que piden las
- * semanas 12 y 13 del cronograma, y sin esto la app se queda corta justo en las
- * dos que deciden.
+ * El examen elegido, con su número de preguntas, su reparto y su tiempo, sin
+ * decir nada hasta el final. Es lo que piden las dos últimas semanas del plan.
  *
  * La diferencia con el feed no es cosmética. En el feed sabes al instante si
  * acertaste, que es lo que hace que enganche; aquí no se sabe nada hasta el
@@ -12,23 +11,24 @@
 import * as datos from './datos.js';
 import * as almacen from './almacen.js';
 import { mate, escapar } from './mate.js';
+import * as config from './config.js';
 
-/* Reparto del examen real, contado sobre el simulacro oficial de 2024.
-   Suma 25. */
-export const REPARTO = {
-  mecanica: 8,
-  electromagnetismo: 6,
-  termo_estadistica: 5,
-  moderna_cuantica: 4,
-  relatividad: 2,
-};
+/* El reparto y el tiempo salen del examen elegido (contenido/examenes.json). */
+export const examenActual = () => config.elegido();
+const minutos = () => { const f = examenActual().formato; return f.simulacro_minutos || f.minutos; };
 
-export const MINUTOS = 180;
+export function descripcion() {
+  const ex = examenActual();
+  const partes = ex.reparto.map(r => `${r.preguntas} de ${r.nombre.toLowerCase()}`);
+  const h = minutos() / 60;
+  return `${ex.formato.preguntas} preguntas y ${Number.isInteger(h) ? h : h.toFixed(1)} horas, con el reparto del examen: ${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}.`;
+}
+
 const LETRAS = ['A', 'B', 'C', 'D', 'E'];
 
 let examen = null;
 
-/** Arma las 25 preguntas respetando el reparto por áreas.
+/** Arma el simulacro respetando el reparto por áreas.
  *
  *  Prefiere las que vienen del examen real de Uniandes y del GRE, que son las
  *  que se parecen a lo que va a caer; el banco de HRW rellena lo que falte. */
@@ -45,18 +45,33 @@ export async function armar() {
     }
   }
 
+  // Primero las preguntas del examen real que se elige, luego las del GRE,
+  // y el banco de HRW rellena.
+  const propio = { uniandes: 'Uniandes2024', gre: 'ETS-GR1775' }[examenActual().id];
   const prioridad = t => (
-    t.origen === 'Uniandes2024' ? 0 : t.origen === 'ETS-GR1775' ? 1 : 2
+    t.origen === propio ? 0 : t.origen === 'ETS-GR1775' || t.origen === 'Uniandes2024' ? 1 : 2
   );
 
   const elegidas = [];
-  for (const [area, cuantas] of Object.entries(REPARTO)) {
+  const usadas = new Set();
+  for (const { area, preguntas: cuantas } of examenActual().reparto) {
     const bolsa = (porArea[area] || []).slice();
     // Se baraja y luego se ordena por procedencia: dentro de cada origen el
     // orden es aleatorio, pero el examen real va primero.
     bolsa.sort(() => Math.random() - 0.5);
     bolsa.sort((a, b) => prioridad(a) - prioridad(b));
-    elegidas.push(...bolsa.slice(0, cuantas));
+    const tomadas = bolsa.slice(0, cuantas);
+    tomadas.forEach(t => usadas.add(t.id));
+    elegidas.push(...tomadas);
+  }
+
+  // Áreas con pocas preguntas en el banco (experimental, métodos): se completa
+  // con preguntas de las demás para llegar al total del examen.
+  const faltan = examenActual().formato.preguntas - elegidas.length;
+  if (faltan > 0) {
+    const resto = Object.values(porArea).flat().filter(t => !usadas.has(t.id));
+    resto.sort(() => Math.random() - 0.5);
+    elegidas.push(...resto.slice(0, faltan));
   }
 
   elegidas.sort(() => Math.random() - 0.5);
@@ -87,7 +102,7 @@ export function alternarDuda(indice) {
 export function segundosRestantes() {
   if (!examen) return 0;
   const usados = (Date.now() - examen.inicio) / 1000;
-  return Math.max(0, MINUTOS * 60 - usados);
+  return Math.max(0, minutos() * 60 - usados);
 }
 
 /** Corrige, registra cada respuesta y devuelve el desglose. */
@@ -186,7 +201,7 @@ export function pintarResultado(r) {
         r.sin_responder ? ` · ${r.sin_responder} sin responder` : ''}</p>
       <p>${meta
         ? 'Por encima del 72 % que pide el plan para noviembre.'
-        : `La meta del plan es 18 de 25. Faltan ${Math.max(0, 18 - r.aciertos)}.`}</p>
+        : `Una meta razonable es el 70 %: ${Math.ceil(0.7 * r.n)} de ${r.n}. Faltan ${Math.max(0, Math.ceil(0.7 * r.n) - r.aciertos)}.`}</p>
     </div>
     <h2 class="seccion">Por área</h2>
     ${areas}

@@ -1,23 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img"
-     aria-label="ANDES: cordillera con el gradiente inferno">
-  <defs>
-    <!-- La rampa de inferno, de la base violeta a la cima amarilla -->
-    <linearGradient id="inferno" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0.00" stop-color="#160B39"/>
-      <stop offset="0.18" stop-color="#420A68"/>
-      <stop offset="0.36" stop-color="#932667"/>
-      <stop offset="0.54" stop-color="#DD513A"/>
-      <stop offset="0.74" stop-color="#F37819"/>
-      <stop offset="0.89" stop-color="#FCA50A"/>
-      <stop offset="1.00" stop-color="#FCFFA4"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="512" height="512" fill="#0B0718"/>
-
-  <!-- Cordillera: pico principal y uno secundario -->
-  <path d="M52 396 L196 116 L272 258 L332 172 L460 396 Z" fill="url(#inferno)"/>
-
-  <!-- Línea de horizonte -->
-  <rect x="52" y="404" width="408" height="4" fill="#FCA50A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs><linearGradient id="dg" x1="0" y1="1" x2="0.3" y2="0"><stop offset="0.00" stop-color="#420A68"/><stop offset="0.25" stop-color="#932667"/><stop offset="0.50" stop-color="#DD513A"/><stop offset="0.75" stop-color="#FCA50A"/><stop offset="1.00" stop-color="#FCFFA4"/></linearGradient></defs>
+  <path d="M218.1 57.6 L230.8 21.3 L281.2 21.3 L293.9 57.6 L342.0 73.2 L373.6 51.4 L414.3 80.9 L403.3 117.7 L433.0 158.7 L471.4 159.6 L486.9 207.4 L456.4 230.7 L456.4 281.3 L486.9 304.6 L471.4 352.4 L433.0 353.3 L403.3 394.3 L414.3 431.1 L373.6 460.6 L342.0 438.8 L293.9 454.4 L281.2 490.7 L230.8 490.7 L218.1 454.4 L170.0 438.8 L138.4 460.6 L97.7 431.1 L108.7 394.3 L79.0 353.3 L40.6 352.4 L25.1 304.6 L55.6 281.3 L55.6 230.7 L25.1 207.4 L40.6 159.6 L79.0 158.7 L108.7 117.7 L97.7 80.9 L138.4 51.4 L170.0 73.2 Z M406 256 A150 150 0 1 0 106 256 A150 150 0 1 0 406 256 Z" fill="url(#dg)" fill-rule="evenodd"/>
+  <circle cx="256" cy="256" r="150" fill="#0B0718"/>
+  <path d="M136 330 L214 206 L250 262 L292 192 L376 330 Z" fill="url(#dg)"/>
+  <path d="M292 192 L274 222 L292 214 L308 224 Z" fill="#FFFFFF" opacity=".85"/>
+  <path d="M300.0 116.0 L308.2 138.7 L332.3 139.5 L313.3 154.3 L320.0 177.5 L300.0 164.0 L280.0 177.5 L286.7 154.3 L267.7 139.5 L291.8 138.7 Z" fill="url(#dg)"/>
+  <rect x="136" y="338" width="240" height="14" rx="3" fill="url(#dg)"/>
 </svg>

@@ -39,6 +39,9 @@
   --texto-tenue:  #6F6690;
 
   --acento:       #FCA50A;
+
+  /* Gradiente del logo: lo reemplaza la paleta del examen elegido. */
+  --logo-0: #420A68; --logo-1: #932667; --logo-2: #DD513A; --logo-3: #FCA50A; --logo-4: #FCFFA4;
   --ok:           #F6D543;
   --mal:          #FF4F9A;
   --aviso:        #F37819;
@@ -595,7 +598,7 @@ ul.lista li::marker { color: var(--texto-tenue); }
   padding: 20px;
   background:
     radial-gradient(90% 60% at 50% 100%,
-      color-mix(in srgb, var(--inf-20) 60%, transparent), transparent 70%),
+      color-mix(in srgb, var(--logo-1) 45%, transparent), transparent 70%),
     color-mix(in srgb, var(--fondo) 95%, transparent);
   backdrop-filter: blur(10px);
 }
@@ -1490,3 +1493,57 @@ body.con-visor { overflow: hidden; }
 }
 .visor-titulo { color: var(--texto); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .visor-marco { flex: 1; width: 100%; border: 0; background: var(--fondo); }
+
+/* ── DREAMGEAR: examen elegido, selector y mensaje ───────────── */
+.marca .logo { width: 24px; height: 24px; cursor: pointer; }
+.caja-clave .logo { display: block; width: 64px; height: 64px; margin: 0 auto 12px; }
+.cuenta-regresiva span { white-space: nowrap; }
+
+.tarjeta-examen {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%;
+  text-align: left; font: inherit; color: var(--texto); cursor: pointer;
+  border-left: 3px solid var(--acento); margin: 4px 0 14px;
+}
+.tarjeta-examen .rotulo { grid-column: 1 / -1; }
+.tarjeta-examen .nombre-examen { font-weight: 600; }
+.tarjeta-examen .fecha-examen { color: var(--texto-suave); font-size: .86rem; grid-column: 1; }
+.tarjeta-examen .faltan { grid-column: 2; grid-row: 2 / 4; align-self: center; text-align: right;
+  color: var(--texto-suave); font-family: var(--mono); font-size: .8rem; }
+.tarjeta-examen .faltan strong { display: block; color: var(--acento); font-size: 1.7rem; line-height: 1; }
+
+.lista-fechas { list-style: none; margin: 10px 0 0; padding: 0; }
+.lista-fechas li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px;
+  padding: 8px 0; border-bottom: 1px solid var(--borde); font-size: .9rem; }
+.lista-fechas li.examen strong { color: var(--acento); }
+.lista-fechas small { flex-basis: 100%; color: var(--texto-tenue); }
+.lista-fechas .estimada, .lista-fechas .oficial { font-family: var(--mono); font-size: .68rem;
+  text-transform: uppercase; letter-spacing: .08em; padding: 1px 6px; border-radius: var(--radio);
+  border: 1px solid var(--borde-vivo); color: var(--texto-suave); }
+.lista-fechas .oficial { color: var(--ok); border-color: var(--ok); }
+.lista-fechas a, .nota-meta a { color: var(--acento); }
+
+.caja-examen { max-width: 460px; max-height: 90vh; overflow-y: auto; }
+.opciones-examen { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.opcion-examen { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  font: inherit; color: var(--texto); cursor: pointer; padding: 12px;
+  background: var(--tarjeta-alta); border: 1px solid var(--borde-vivo); border-radius: var(--radio); }
+.opcion-examen:hover, .opcion-examen.actual { border-color: var(--c2); }
+.opcion-examen .muestra { flex: none; width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--c0), var(--c1)); box-shadow: 0 0 0 2px var(--c2) inset; }
+.opcion-examen .txt { display: flex; flex-direction: column; gap: 2px; }
+.opcion-examen small { color: var(--texto-suave); font-size: .8rem; }
+
+.pie-secreto { text-align: center; margin: 40px 0 8px; }
+.pie-secreto button { background: none; border: 0; color: var(--texto-tenue); opacity: .45;
+  font-size: 1rem; cursor: pointer; padding: 8px; }
+.pie-secreto p { color: var(--texto-suave); font-family: var(--serif); font-style: italic;
+  font-size: .9rem; max-width: 30ch; margin: 4px auto 0; }
+
+.capa-suenos { cursor: pointer; }
+.caja-suenos { text-align: center; padding: 24px; max-width: 420px; animation: suenos 1.2s ease both; }
+.caja-suenos .logo { display: block; width: 120px; height: 120px; margin: 0 auto 22px; }
+.suenos-1 { font-family: var(--mono); font-weight: 700; letter-spacing: .1em; font-size: 1.05rem;
+  color: var(--acento); line-height: 1.6; margin: 0 0 14px; }
+.suenos-2 { font-family: var(--serif); font-size: 1.1rem; color: var(--texto); margin: 0 0 18px; }
+.suenos-3 { font-size: .8rem; color: var(--texto-tenue); margin: 0; }
+@keyframes suenos { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

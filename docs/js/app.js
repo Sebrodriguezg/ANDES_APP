@@ -1,4 +1,6 @@
-/* Arranque, enrutado por hash y las vistas Hoy, Plan y Yo. */
+/* DREAMGEAR: arranque, enrutado por hash y las vistas Hoy, Plan y Yo.
+
+   Estudien todo lo que puedan y cumplan sus sueños. */
 
 import * as datos from './datos.js';
 import * as almacen from './almacen.js';
@@ -7,8 +9,9 @@ import * as simulacro from './simulacro.js';
 import * as hoja from './hoja.js';
 import { escapar } from './mate.js';
 import { abrirVisor } from './visor.js';
+import * as config from './config.js';
 
-let crono = null;
+let plan = null;      // plan genérico hasta la fecha del examen elegido
 
 /* Dónde vive lo que la app no puede llevar dentro: los libros, los bancos de
    examen y el material de seguimiento. Son 650 MB con copyright, así que no
@@ -50,21 +53,27 @@ function listaSeccion(titulo, renglones) {
 
 function pintarHoy() {
   const hoy = datos.hoyISO();
-  const semana = datos.semanaDe(crono, hoy);
-  const dia = datos.diaDe(semana, hoy);
+  const ex = config.elegido();
+  const fx = config.fechaExamen(ex);
+  const semana = config.semanaDe(plan, hoy);
+  const dia = semana?.dias.find(d => d.fecha === hoy) || null;
   const { n, aciertos } = almacen.progresoHoy();
   const meta = almacen.metaDiaria();
-  const s = semana.secciones || {};
-
-  const enCurso = hoy >= semana.inicio && hoy <= semana.fin;
+  const faltan = fx ? datos.diasHasta(fx.fecha) : null;
 
   $('vista-hoy').innerHTML = `
     <div class="cabecera-hoy">
       <div class="fecha">${escapar(datos.fechaLarga(hoy))}</div>
-      <h1>${escapar(semana.titulo)}</h1>
-      <div class="semana">${escapar(semana.id)} · ${escapar(datos.rangoCorto(semana.inicio, semana.fin))}
-        ${enCurso ? '' : ' · aún no empieza'}</div>
+      <h1>${escapar(semana ? semana.titulo : ex.nombre)}</h1>
+      <div class="semana">${semana ? `${escapar(semana.id)} de ${plan.semanas.length} · ${escapar(datos.rangoCorto(semana.inicio, semana.fin))}` : ''}</div>
     </div>
+
+    <button class="tarjeta tarjeta-examen" type="button" id="ir-examen">
+      <span class="rotulo">Tu examen</span>
+      <span class="nombre-examen">${escapar(ex.nombre)}</span>
+      <span class="fecha-examen">${fx ? `${escapar(datos.fechaLarga(fx.fecha))}${fx.propia ? ' · tu fecha' : fx.estimada ? ' · fecha estimada' : ''}` : 'Sin fecha: ponla en Yo'}</span>
+      ${faltan != null ? `<span class="faltan"><strong>${Math.max(0, faltan)}</strong> ${faltan === 1 ? 'día' : 'días'}</span>` : ''}
+    </button>
 
     <div class="anillo-fila">
       ${anillo(n, meta)}
@@ -84,12 +93,12 @@ function pintarHoy() {
           <span class="tipo">${escapar(datos.nombreBloque(dia.bloque))}</span>
           <span class="derecha">${dia.horas ? dia.horas + ' h' : 'sin asignación'}</span>
         </div>
-        <p class="enunciado"${dia.material?.length ? '' : ' style="margin:0"'}>${escapar(dia.que)}</p>
-        ${dia.material?.length ? `
+        <p class="enunciado">${escapar(dia.que)}</p>
+        ${semana.material?.length && dia.bloque !== 'descanso' ? `
           <div class="bloque">
             <span class="rotulo">Con qué</span>
             <ul class="lista material">
-              ${dia.material.map(m => `<li>${escapar(m)}</li>`).join('')}
+              ${semana.material.map(m => `<li>${escapar(m)}</li>`).join('')}
             </ul>
           </div>` : ''}
       </div>` : ''}
@@ -98,17 +107,11 @@ function pintarHoy() {
     <a class="boton suave enlace-simulacro" href="#simulacro">Hacer un simulacro completo</a>
     <a class="boton suave enlace-simulacro" href="${CARPETA_DRIVE}"
        target="_blank" rel="noopener noreferrer">Descargar todo el material</a>
-
-    ${listaSeccion('Temas de la semana', s['Temas'] || s['Temas — prioridad descendente'])}
-    ${listaSeccion('Leer — base', s['BASE — leer'] || s['BASE/ALTO — leer (en este orden)']
-        || s['BASE/ALTO — leer (núcleo de la semana)'])}
-    ${listaSeccion('Leer — alto', s['ALTO — leer'] || s['ALTO — leer (núcleo de la semana)'])}
-    ${listaSeccion('Problemas', s['PROBLEMAS'])}
-    ${listaSeccion('Entregable', s['Entregable'])}
   `;
 
+  $('ir-examen').addEventListener('click', () => { location.hash = 'yo'; });
   $('vista-hoy').querySelectorAll('.punto-area').forEach(el => {
-    el.style.background = `var(--${semana.area || 'transversal'})`;
+    el.style.background = `var(--${semana?.area || 'transversal'})`;
   });
 }
 
@@ -116,16 +119,25 @@ function pintarHoy() {
 
 function pintarPlan() {
   const hoy = datos.hoyISO();
-  const actual = datos.semanaDe(crono, hoy);
+  const ex = config.elegido();
+  const actual = config.semanaDe(plan, hoy);
+
+  if (!plan.semanas.length) {
+    $('vista-plan').innerHTML = `<p class="vacio">Pon la fecha de tu examen en la
+      pestaña Yo y aquí aparece el plan semana por semana.</p>`;
+    return;
+  }
 
   $('vista-plan').innerHTML = `
-    <h2 class="seccion">Las 14 semanas</h2>
+    <h2 class="seccion">${plan.semanas.length} ${plan.semanas.length === 1 ? 'semana' : 'semanas'} hasta ${escapar(ex.corto)}</h2>
+    <p class="nota-meta">Las semanas de cada área van en proporción a su peso en
+      el examen. Las dos últimas son de simulacros.</p>
     <div id="lista-semanas"></div>
     <div class="detalle-semana" id="detalle-semana"></div>`;
 
   const lista = $('lista-semanas');
-  for (const s of crono.semanas) {
-    const clase = s.id === actual.id ? 'actual' : (s.fin < hoy ? 'pasada' : '');
+  for (const s of plan.semanas) {
+    const clase = s.id === actual?.id ? 'actual' : (s.fin < hoy ? 'pasada' : '');
     const fila = document.createElement('button');
     fila.className = `fila-semana ${clase}`;
     fila.style.setProperty('--color-area', `var(--${s.area || 'transversal'})`);
@@ -138,15 +150,10 @@ function pintarPlan() {
     fila.addEventListener('click', () => detalleSemana(s));
     lista.append(fila);
   }
-  detalleSemana(actual);
+  if (actual) detalleSemana(actual, false);
 }
 
-function detalleSemana(s) {
-  const sec = s.secciones || {};
-  const bloques = Object.entries(sec)
-    .map(([titulo, renglones]) => listaSeccion(titulo, renglones))
-    .join('');
-
+function detalleSemana(s, desplazar = true) {
   $('detalle-semana').innerHTML = `
     <h2 class="seccion">${escapar(s.id)} · ${escapar(s.titulo)}</h2>
     <div class="tarjeta">
@@ -157,8 +164,8 @@ function detalleSemana(s) {
           <span class="horas">${d.horas ? d.horas + ' h' : '—'}</span>
         </div>`).join('')}
     </div>
-    ${bloques || '<p class="vacio">Esta semana no tiene desglose en 03_TEMARIO.</p>'}`;
-  $('detalle-semana').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    ${listaSeccion('Con qué', s.material)}`;
+  if (desplazar) $('detalle-semana').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /* ── Vista MATERIAL ───────────────────────────────────────── */
@@ -231,6 +238,141 @@ async function abrirMaterial(it, boton) {
 
 /* ── Vista YO ─────────────────────────────────────────────── */
 
+const relojDe = seg => `${Math.floor(seg / 60)}:${String(Math.round(seg % 60)).padStart(2, '0')}`;
+
+/** Segundos por pregunta que da el examen elegido (el ritmo del día real). */
+function ritmo() {
+  const f = config.elegido()?.formato;
+  return f ? Math.round(60 * (f.simulacro_minutos || f.minutos) / f.preguntas) : 360;
+}
+
+function bloqueExamen() {
+  const ex = config.elegido();
+  const fx = config.fechaExamen(ex);
+  const fechas = ex.fechas.map(f => `
+    <li class="${f.tipo}"><strong>${escapar(f.evento)}</strong>
+      <span>${escapar(datos.fechaLarga(f.fecha))}${f.hasta ? ` – ${escapar(datos.fechaLarga(f.hasta))}` : ''}</span>
+      ${f.estimada ? '<span class="estimada">estimada</span>' : '<span class="oficial">oficial</span>'}
+      ${f.nota ? `<small>${escapar(f.nota)}</small>` : ''}</li>`).join('');
+  return `
+    <h2 class="seccion">Tu examen</h2>
+    <div class="tarjeta">
+      <h3 class="titulo-tarjeta" style="margin-top:0">${escapar(ex.nombre)}</h3>
+      <p class="nota-meta" style="margin-top:0">${escapar(ex.formato.preguntas + ' preguntas · ' + Math.round(ex.formato.minutos / 6) / 10 + ' h · ' + ex.formato.tipo)}.
+        ${escapar(ex.formato.nota || '')}</p>
+      <ul class="lista-fechas">${fechas}</ul>
+      <p class="nota-meta">Las fechas estimadas siguen el patrón del año anterior.
+        Confírmalas en <a href="${escapar(ex.url)}" target="_blank" rel="noopener noreferrer">la página oficial</a>
+        (revisado el ${escapar(config.verificado())}).</p>
+      <label style="display:flex;align-items:center;gap:12px;margin-top:10px">
+        <span style="flex:1">Mi fecha de examen</span>
+        <input id="mi-fecha" type="date" value="${fx?.fecha || ''}"
+               style="padding:8px;border-radius:var(--radio);border:1px solid var(--borde);
+                      background:var(--tarjeta-alta);color:var(--texto)">
+      </label>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <button class="boton suave" id="cambiar-examen" type="button">Cambiar de examen</button>
+        ${fx?.propia ? '<button class="boton suave" id="fecha-catalogo" type="button">Usar la fecha del catálogo</button>' : ''}
+      </div>
+    </div>`;
+}
+
+function conectarExamen() {
+  $('cambiar-examen').addEventListener('click', async () => {
+    await elegirExamen(false);
+    replanear();
+    mostrar('yo');
+  });
+  $('mi-fecha').addEventListener('change', e => {
+    config.fijarFecha(e.target.value);
+    replanear();
+    mostrar('yo');
+  });
+  $('fecha-catalogo')?.addEventListener('click', () => {
+    config.fijarFecha(null);
+    replanear();
+    mostrar('yo');
+  });
+}
+
+function replanear() {
+  plan = config.plan();
+  pintarCuenta();
+}
+
+function pintarCuenta() {
+  const fx = config.fechaExamen();
+  const d = fx ? datos.diasHasta(fx.fecha) : null;
+  $('dias-restantes').textContent = d == null ? '—' : Math.max(0, d);
+  $('dias-examen').textContent = `${d === 1 ? 'día' : 'días'} · ${config.elegido()?.corto || ''}`;
+}
+
+/** Selector de examen. Obligatorio la primera vez; después se abre desde Yo. */
+function elegirExamen(obligatorio) {
+  return new Promise(resolve => {
+    const actual = config.elegido()?.id;
+    const capa = document.createElement('div');
+    capa.className = 'capa-clave capa-examen';
+    capa.innerHTML = `
+      <div class="tarjeta caja-clave caja-examen">
+        ${logoSVG('logo-capa')}
+        <h3 class="titulo-tarjeta">¿Para qué examen te preparas?</h3>
+        <p style="color:var(--texto-suave);font-size:.9rem;margin-top:0">
+          La app arma tu plan, tu simulacro y su paleta según el examen.
+          Puedes cambiarlo cuando quieras en la pestaña Yo.</p>
+        <div class="opciones-examen">
+          ${config.examenes().map(ex => {
+            const p = config.proxima(ex);
+            return `
+            <button type="button" class="opcion-examen ${ex.id === actual ? 'actual' : ''}" data-id="${ex.id}"
+                    style="--c0:${ex.paleta.logo[1]};--c1:${ex.paleta.logo[3]};--c2:${ex.paleta.acento}">
+              <span class="muestra"></span>
+              <span class="txt">
+                <strong>${escapar(ex.nombre)}</strong>
+                <small>${escapar(ex.formato.preguntas + ' preguntas · ' + ex.pais)}${p ? ` · próxima: ${escapar(datos.fechaLarga(p.fecha))}${p.estimada ? ' (est.)' : ''}` : ''}</small>
+              </span>
+            </button>`; }).join('')}
+        </div>
+        ${obligatorio ? '' : '<button class="boton suave" id="cerrar-examen" type="button">Cancelar</button>'}
+      </div>`;
+    document.body.append(capa);
+    capa.querySelectorAll('.opcion-examen').forEach(b => b.addEventListener('click', () => {
+      config.elegir(b.dataset.id);
+      capa.remove();
+      resolve(true);
+    }));
+    capa.querySelector('#cerrar-examen')?.addEventListener('click', () => { capa.remove(); resolve(false); });
+  });
+}
+
+function logoSVG(id) {
+  const m = document.getElementById('logo-marca');
+  return m ? m.outerHTML.replace('id="logo-marca"', `id="${id}"`).replace(/dg-marca/g, `dg-${id}`) : '';
+}
+
+/** El mensaje escondido: cinco toques al logo. */
+function huevoDePascua() {
+  let toques = 0, reloj = null;
+  document.querySelector('.marca')?.addEventListener('click', () => {
+    toques++;
+    clearTimeout(reloj);
+    reloj = setTimeout(() => { toques = 0; }, 1500);
+    if (toques < 5) return;
+    toques = 0;
+    const capa = document.createElement('div');
+    capa.className = 'capa-clave capa-suenos';
+    capa.innerHTML = `
+      <div class="caja-suenos">
+        ${logoSVG('logo-suenos')}
+        <p class="suenos-1">ESTUDIEN TODO LO QUE PUEDAN<br>Y CUMPLAN SUS SUEÑOS</p>
+        <p class="suenos-2">Que no se arrepientan de no haberlo intentado.</p>
+        <p class="suenos-3">— de alguien que lo intentó y lo logró, 2026</p>
+      </div>`;
+    capa.addEventListener('click', () => capa.remove());
+    document.body.append(capa);
+  });
+}
+
 function pintarYo() {
   const t = almacen.totales();
   const porArea = almacen.aciertoPorArea();
@@ -291,6 +433,7 @@ function pintarYo() {
     }).join('') : '';
 
   $('vista-yo').innerHTML = `
+    ${bloqueExamen()}
     <h2 class="seccion">Tu desempeño en la app</h2>
     <div class="rejilla-cifras">
       <div class="cifra"><div class="n">${t.n}</div><div class="r">respondidas</div></div>
@@ -300,9 +443,9 @@ function pintarYo() {
       <div class="cifra"><div class="n">${almacen.racha()}</div><div class="r">racha</div></div>
       <div class="cifra"><div class="n">${almacen.enCola()}</div><div class="r">en la cola</div></div>
     </div>
-    ${medio ? `<p class="nota-meta">${medio <= 360
-        ? 'Vas por debajo de los 6 min que pide el plan.'
-        : `Meta: 6:00 por pregunta. Vas ${Math.round((medio - 360) / 6)} % por encima.`}</p>` : ''}
+    ${medio ? `<p class="nota-meta">${medio <= ritmo()
+        ? `Vas por debajo de los ${relojDe(ritmo())} por pregunta que da tu examen.`
+        : `Tu examen da ${relojDe(ritmo())} por pregunta. Vas ${Math.round(100 * (medio - ritmo()) / ritmo())} % por encima.`}</p>` : ''}
 
     <h2 class="seccion">Todo el material</h2>
     <div class="tarjeta">
@@ -319,7 +462,7 @@ function pintarYo() {
       <p class="pie-fuentes">
         El banco sale de Halliday–Resnick–Walker, del GRE Physics del ETS, del
         EUF de Brasil y del examen de admisión de Uniandes 2024. Material de
-        estudio personal.
+        estudio, compartido entre estudiantes.
         <br><span id="version-contenido"></span>
       </p>
     </div>
@@ -359,12 +502,21 @@ function pintarYo() {
         <button class="boton suave" id="pegar-estado">Pegar progreso</button>
       </div>
       <textarea id="caja-estado" rows="3" hidden
-        placeholder="Pega aquí el código que empieza por ANDES1:"
+        placeholder="Pega aquí el código de progreso"
         style="width:100%;margin-top:12px;padding:10px;border-radius:var(--radio);
                border:1px solid var(--borde-vivo);background:var(--fondo);
                color:var(--texto);font-family:var(--mono);font-size:.72rem"></textarea>
       <div id="aviso-estado" style="margin-top:10px;font-size:.84rem"></div>
-    </div>`;
+    </div>
+
+    <footer class="pie-secreto">
+      <button type="button" id="pie-estrella" aria-label="Un mensaje">✦</button>
+      <p id="pie-mensaje" hidden>Estudien todo lo que puedan y cumplan sus
+        sueños. Que no se arrepientan de no haberlo intentado.</p>
+    </footer>`;
+
+  $('pie-estrella').addEventListener('click', () => { $('pie-mensaje').hidden = !$('pie-mensaje').hidden; });
+  conectarExamen();
 
   $('meta').addEventListener('change', e => {
     almacen.fijarMeta(parseInt(e.target.value, 10) || 30);
@@ -554,16 +706,15 @@ async function pintarSimulacro() {
   const ultimo = almacen.ultimoSimulacro();
   $('vista-simulacro').innerHTML = `
     <div class="cabecera-hoy">
-      <div class="fecha">Semanas 12 y 13 del plan</div>
+      <div class="fecha">${escapar(simulacro.examenActual().nombre)}</div>
       <h1>Simulacro</h1>
     </div>
     <div class="tarjeta">
-      <p class="enunciado">25 preguntas y 3 horas, con el reparto del examen
-      real: 8 de mecánica, 6 de electromagnetismo, 5 de termodinámica y
-      estadística, 4 de cuántica y moderna, 2 de relatividad.</p>
+      <p class="enunciado">${simulacro.descripcion()}</p>
       <p class="enunciado">No se corrige nada hasta el final. Lo que se entrena
-      aquí no es la física, es aguantar tres horas sin saber si vas bien y
-      repartir el tiempo entre las veinticinco.</p>
+      aquí no es solo la física: es aguantar el tiempo completo sin saber si vas
+      bien y repartirlo entre todas las preguntas.</p>
+      ${simulacro.examenActual().formato.simulacro_minutos ? `<p class="nota-meta">${escapar(simulacro.examenActual().formato.nota)}</p>` : ''}
       ${ultimo ? `<div class="bloque"><span class="rotulo">Último</span>
         ${ultimo.aciertos}/${ultimo.n} · ${ultimo.pct} % en ${ultimo.minutos} min
         (${ultimo.fecha})</div>` : ''}
@@ -593,23 +744,15 @@ function pedirClave() {
     capa.className = 'capa-clave';
     capa.innerHTML = `
       <div class="tarjeta caja-clave">
-        <svg class="candado" viewBox="0 0 512 512" aria-hidden="true">
-          <defs>
-            <linearGradient id="inferno-clave" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stop-color="#420A68"/><stop offset="0.4" stop-color="#932667"/>
-              <stop offset="0.7" stop-color="#F37819"/><stop offset="1" stop-color="#FCFFA4"/>
-            </linearGradient>
-          </defs>
-          <path d="M20 400 L196 96 L272 246 L332 158 L492 400 Z" fill="url(#inferno-clave)"/>
-          <rect x="20" y="418" width="472" height="26" fill="#FCA50A"/>
-        </svg>
+        ${logoSVG('logo-clave')}
         <h3 class="titulo-tarjeta">Desbloquear el contenido</h3>
         <p style="color:var(--texto-suave);font-size:.9rem">
-          El banco de preguntas va cifrado porque el repositorio es público.
-          Escribe la clave una vez y queda guardada en este dispositivo.
+          El banco de preguntas tiene material con derechos de autor, así que va
+          cifrado. Escribe la clave que te compartieron; queda guardada en este
+          dispositivo.
         </p>
         <input id="frase" type="text" inputmode="text" autocapitalize="none"
-               autocomplete="off" spellcheck="false" placeholder="andes-····-····-····">
+               autocomplete="off" spellcheck="false" placeholder="la clave que te compartieron">
         <div class="error-clave" id="error-clave" hidden>Clave incorrecta</div>
         <button class="boton" id="abrir" type="button">Abrir</button>
       </div>`;
@@ -657,7 +800,7 @@ async function mostrar(vista) {
   if (vista === 'yo') pintarYo();
   if (vista === 'simulacro') await pintarSimulacro();
   if (vista === 'material') await pintarMaterial();
-  if (vista === 'feed') await feed.iniciar(crono);
+  if (vista === 'feed') await feed.iniciar(plan);
 
   if (vista !== 'feed') window.scrollTo(0, 0);
 }
@@ -668,7 +811,7 @@ function rutaActual() {
 
 async function arrancar() {
   try {
-    crono = await datos.cargarCronograma();
+    await config.cargarCatalogo();
   } catch (e) {
     document.getElementById('vistas').innerHTML =
       `<p class="vacio">No pude cargar el contenido.<br>${escapar(e.message)}
@@ -677,10 +820,18 @@ async function arrancar() {
     return;
   }
 
-  $('dias-restantes').textContent = datos.diasHasta(crono.examen);
+  // Un enlace con ?examen=unal abre la app con ese examen ya elegido (para compartir).
+  const pedido = new URLSearchParams(location.search).get('examen');
+  if (pedido && config.examenes().some(e => e.id === pedido) && config.elegido()?.id !== pedido) {
+    config.elegir(pedido);
+  }
+  if (!config.elegido()) await elegirExamen(true);
+  config.aplicarTema(config.elegido());
+  replanear();
+  huevoDePascua();
 
-  // Hoy y Plan salen del cronograma, que va en claro; solo el feed necesita la
-  // clave. Se pide al arrancar para no interrumpir a mitad del scroll.
+  // El banco va cifrado: la clave se pide al arrancar para no interrumpir a
+  // mitad del scroll.
   try {
     if (await datos.necesitaClave()) await pedirClave();
   } catch { /* sin manifiesto: el feed avisará por su cuenta */ }
@@ -696,6 +847,8 @@ async function arrancar() {
     navigator.serviceWorker.register('sw.js').catch(() => { /* sin conexión */ });
   }
 
+  console.log('%cDREAMGEAR%c\nEstudien todo lo que puedan y cumplan sus sueños.\nQue no se arrepientan de no haberlo intentado.',
+    'font-weight:bold;font-size:16px', 'font-size:12px');
   avisarSiHayContenidoNuevo();
 }
 

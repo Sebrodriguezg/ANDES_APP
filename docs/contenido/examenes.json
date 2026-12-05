@@ -1,0 +1,151 @@
+{
+ "_nota": "Catálogo de exámenes de DREAMGEAR. Las fechas marcadas como estimadas siguen el patrón del año anterior: hay que confirmarlas en la fuente. Cada usuario puede poner su propia fecha en la vista Yo.",
+ "verificado": "2026-12-05",
+ "examenes": [
+  {
+   "id": "uniandes",
+   "nombre": "Maestría en Física · Uniandes",
+   "corto": "Uniandes",
+   "institucion": "Universidad de los Andes",
+   "pais": "Colombia",
+   "url": "https://fisica.uniandes.edu.co/programas/maestria-ciencias-fisica",
+   "formato": {
+    "preguntas": 25,
+    "minutos": 180,
+    "tipo": "Selección múltiple, sin penalización",
+    "nota": "Quien presenta pasa a entrevista con el comité, con una pregunta de física en el tablero."
+   },
+   "reparto": [
+    { "area": "mecanica", "nombre": "Mecánica", "preguntas": 8 },
+    { "area": "electromagnetismo", "nombre": "Electromagnetismo", "preguntas": 6 },
+    { "area": "termo_estadistica", "nombre": "Termo y estadística", "preguntas": 5 },
+    { "area": "moderna_cuantica", "nombre": "Cuántica y moderna", "preguntas": 4 },
+    { "area": "relatividad", "nombre": "Relatividad", "preguntas": 2 }
+   ],
+   "fechas": [
+    { "evento": "Examen de admisión · cohorte 2027-20", "fecha": "2027-06-28", "tipo": "examen", "estimada": true, "nota": "En 2026 fue el 30 de junio." },
+    { "evento": "Inscripciones · cohorte 2028-10", "fecha": "2027-07-23", "hasta": "2027-11-18", "tipo": "inscripcion", "estimada": true, "nota": "En 2026: del 23 de julio al 18 de noviembre." },
+    { "evento": "Examen de admisión · cohorte 2028-10", "fecha": "2027-11-22", "tipo": "examen", "estimada": true, "nota": "En 2026 fue el 23 de noviembre." }
+   ],
+   "paleta": {
+    "nombre": "inferno",
+    "fondo": "#0B0718", "fondoAlto": "#100A22", "tarjeta": "#150E2B", "tarjetaAlta": "#1D1439",
+    "borde": "#2A1F4A", "bordeVivo": "#3B2C66",
+    "acento": "#FCA50A", "ok": "#F6D543", "aviso": "#F37819",
+    "logo": ["#420A68", "#932667", "#DD513A", "#FCA50A", "#FCFFA4"],
+    "rampa": ["#F6D543", "#FCA50A", "#F37819", "#E8593C", "#D14263", "#B03A80", "#9C93B5"]
+   }
+  },
+  {
+   "id": "unal",
+   "nombre": "Maestría en Física · UNAL Bogotá",
+   "corto": "UNAL",
+   "institucion": "Universidad Nacional de Colombia",
+   "pais": "Colombia",
+   "url": "https://ciencias.bogota.unal.edu.co/estudiar_en_la_facultad/posgrados/maestrias/fisica/admisiones/",
+   "formato": {
+    "preguntas": 25,
+    "minutos": 180,
+    "tipo": "Selección múltiple",
+    "nota": "La nota final pondera examen 40 %, hoja de vida 30 % y entrevista 30 %. La duración del examen hay que confirmarla en la convocatoria."
+   },
+   "reparto": [
+    { "area": "mecanica", "nombre": "Newtoniana y analítica", "preguntas": 6 },
+    { "area": "electromagnetismo", "nombre": "Electromagnetismo", "preguntas": 5 },
+    { "area": "moderna_cuantica", "nombre": "Moderna y cuántica", "preguntas": 7 },
+    { "area": "termo_estadistica", "nombre": "Termo y estadística", "preguntas": 2 },
+    { "area": "transversal", "nombre": "Experimental y física matemática", "preguntas": 5 }
+   ],
+   "fechas": [
+    { "evento": "Inscripciones · admisión 2027-2", "fecha": "2027-04-20", "tipo": "inscripcion", "estimada": true, "nota": "Para 2026-2 cerraron el 21 de abril." },
+    { "evento": "Examen de admisión · 2027-2", "fecha": "2027-05-14", "tipo": "examen", "estimada": true, "nota": "Fecha aproximada: confírmala en posgrados.unal.edu.co/calendario." },
+    { "evento": "Examen de admisión · 2028-1", "fecha": "2027-10-15", "tipo": "examen", "estimada": true, "nota": "En 2026 fue el 16 de octubre." }
+   ],
+   "paleta": {
+    "nombre": "viridis",
+    "fondo": "#051311", "fondoAlto": "#08201C", "tarjeta": "#0C2622", "tarjetaAlta": "#11322C",
+    "borde": "#1C463E", "bordeVivo": "#286253",
+    "acento": "#7AD151", "ok": "#FDE725", "aviso": "#22A884",
+    "logo": ["#440154", "#3B528B", "#21918C", "#5EC962", "#FDE725"],
+    "rampa": ["#FDE725", "#B5DE2B", "#6ECE58", "#35B779", "#1F9E89", "#26828E", "#8FA9A3"]
+   }
+  },
+  {
+   "id": "gre",
+   "nombre": "GRE Physics (ETS)",
+   "corto": "GRE",
+   "institucion": "Educational Testing Service",
+   "pais": "Internacional",
+   "url": "https://www.ets.org/gre/test-takers/subject-tests/schedule.html",
+   "formato": {
+    "preguntas": 70,
+    "minutos": 120,
+    "tipo": "Selección múltiple, en computador",
+    "nota": "Unas 70 preguntas en 2 horas: menos de 2 minutos por pregunta. Lo piden varios doctorados en EE. UU."
+   },
+   "reparto": [
+    { "area": "mecanica", "nombre": "Mecánica clásica", "preguntas": 14 },
+    { "area": "electromagnetismo", "nombre": "Electromagnetismo", "preguntas": 13 },
+    { "area": "moderna_cuantica", "nombre": "Cuántica y atómica", "preguntas": 16 },
+    { "area": "termo_estadistica", "nombre": "Termo y estadística", "preguntas": 7 },
+    { "area": "optica_ondas", "nombre": "Óptica y ondas", "preguntas": 6 },
+    { "area": "relatividad", "nombre": "Relatividad", "preguntas": 4 },
+    { "area": "transversal", "nombre": "Laboratorio y temas especiales", "preguntas": 10 }
+   ],
+   "fechas": [
+    { "evento": "Ventana de abril 2027", "fecha": "2027-04-19", "hasta": "2027-05-02", "tipo": "examen", "estimada": false, "nota": "Oficial (ETS). Puntajes hacia el 10 de mayo." },
+    { "evento": "Ventana de septiembre 2027", "fecha": "2027-09-13", "tipo": "examen", "estimada": true, "nota": "ETS aún no la publica; en 2026 fue del 14 al 27 de septiembre." },
+    { "evento": "Ventana de octubre 2027", "fecha": "2027-10-18", "tipo": "examen", "estimada": true, "nota": "En 2026 fue del 19 de octubre al 1 de noviembre." }
+   ],
+   "paleta": {
+    "nombre": "mako",
+    "fondo": "#050B14", "fondoAlto": "#08111F", "tarjeta": "#0C1829", "tarjetaAlta": "#112036",
+    "borde": "#1C3350", "bordeVivo": "#29486E",
+    "acento": "#4FC3F7", "ok": "#B5F0E8", "aviso": "#7AA8FF",
+    "logo": ["#0B0405", "#3E356B", "#357BA2", "#49C1AD", "#DEF5E5"],
+    "rampa": ["#DEF5E5", "#A0DFB9", "#60CEAC", "#40ADAB", "#3A8AAB", "#3E6AA0", "#8FA0B8"]
+   }
+  },
+  {
+   "id": "euf",
+   "nombre": "EUF · Exame Unificado de Física (Brasil)",
+   "corto": "EUF",
+   "institucion": "Programas de posgrado en física de Brasil",
+   "pais": "Brasil",
+   "url": "https://www1.fisica.org.br/~euf/",
+   "formato": {
+    "preguntas": 20,
+    "minutos": 480,
+    "tipo": "Preguntas abiertas, en dos días",
+    "nota": "El EUF real es de desarrollo. Aquí se entrena con selección múltiple: el simulacro usa 20 preguntas en 3 horas.",
+    "simulacro_minutos": 180
+   },
+   "reparto": [
+    { "area": "mecanica", "nombre": "Mecánica clásica", "preguntas": 4 },
+    { "area": "electromagnetismo", "nombre": "Electromagnetismo", "preguntas": 4 },
+    { "area": "moderna_cuantica", "nombre": "Moderna y cuántica", "preguntas": 8 },
+    { "area": "termo_estadistica", "nombre": "Termo y estadística", "preguntas": 4 }
+   ],
+   "fechas": [
+    { "evento": "EUF 2027-1", "fecha": "2027-04-14", "tipo": "examen", "estimada": true, "nota": "En 2026-1: inscripción del 16 de febrero al 24 de marzo y prueba el 15 de abril." },
+    { "evento": "EUF 2027-2", "fecha": "2027-09-29", "tipo": "examen", "estimada": true, "nota": "En 2026-2: inscripción del 5 de agosto al 9 de septiembre y prueba el 30 de septiembre." }
+   ],
+   "paleta": {
+    "nombre": "brasil",
+    "fondo": "#0A0F07", "fondoAlto": "#0F160A", "tarjeta": "#141D0D", "tarjetaAlta": "#1B2812",
+    "borde": "#2C3D1C", "bordeVivo": "#3F5628",
+    "acento": "#FFD23F", "ok": "#9BE15D", "aviso": "#00B37E",
+    "logo": ["#00502A", "#009C3B", "#7CC242", "#FFDF00", "#FFF7B0"],
+    "rampa": ["#FFDF00", "#F5C518", "#C6D93F", "#7CC242", "#2FAE5F", "#14855A", "#A3AE8F"]
+   }
+  }
+ ],
+ "protocolo": [
+  { "titulo": "Responde todas", "texto": "Si no hay penalización por error, una casilla en blanco es un cero seguro. Una marcada después de descartar vale mucho más que el azar." },
+  { "titulo": "La regla del reloj", "texto": "Divide el tiempo entre el número de preguntas y respétalo. Si al doble de ese tiempo no ves el final, marca lo que creas y sigue: una pregunta no puede costarte dos." },
+  { "titulo": "Primero los regalos", "texto": "Da una pasada rápida y despacha las triviales. Ese tiempo es el que compra las difíciles." },
+  { "titulo": "Unidades antes que física", "texto": "Cuando las opciones son fórmulas, revisa las unidades primero. Suelen caer dos opciones sin hacer una sola cuenta." },
+  { "titulo": "Casos límite y fronteras", "texto": "Pon un parámetro en cero o en infinito, o evalúa en el borde de una región. La opción que no da lo que ya sabes, se cae." },
+  { "titulo": "Escribe todos los términos antes de igualar", "texto": "Los balances de energía y de fuerzas son contabilidad. Si falta un término, el resultado está mal aunque la física esté bien." }
+ ]
+}

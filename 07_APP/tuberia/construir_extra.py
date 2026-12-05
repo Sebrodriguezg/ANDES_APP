@@ -213,8 +213,8 @@ SIMULACIONES = [
 
 PDFS = [
     # (grupo, título, descripción, área, ruta)
-    ("Plan", "Plan de los últimos días", "Plan día a día hasta el examen, con páginas exactas.",
-     "transversal", "00_ADMISION/plan_36dias/plan_final_8dias.pdf"),
+    # El plan personal de los últimos días de Sebastián ya no va: tenía trámites
+    # suyos. Cada usuario tiene ahora su plan generado en la vista Plan.
     ("Problemas resueltos", "E&M: 36 problemas resueltos",
      "Conquering, Irodov y Uniandes 2024 (n.º 9, 10, 12–15). Enunciados primero, soluciones después.",
      "electromagnetismo", "05_SIMULACROS/uniandes/problemas_dia/problemas_EM_18nov.pdf"),
